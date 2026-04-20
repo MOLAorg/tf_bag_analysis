@@ -1,0 +1,6 @@
+build/
+install/
+log/
+*.user
+.vscode/
+.idea/
