@@ -15,6 +15,8 @@ find_package(rosbag2_cpp REQUIRED)
 find_package(rosbag2_storage REQUIRED)
 find_package(tf2_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(tf2 REQUIRED)
+find_package(tf2_ros REQUIRED)
 
 add_executable(tf_bag_analysis src/tf_bag_analysis.cpp)
 ament_target_dependencies(tf_bag_analysis
@@ -25,7 +27,18 @@ ament_target_dependencies(tf_bag_analysis
   geometry_msgs
 )
 
-install(TARGETS tf_bag_analysis
+add_executable(tf_relative_pose_plot src/tf_relative_pose_plot.cpp)
+ament_target_dependencies(tf_relative_pose_plot
+  rclcpp
+  rosbag2_cpp
+  rosbag2_storage
+  tf2_msgs
+  geometry_msgs
+  tf2
+  tf2_ros
+)
+
+install(TARGETS tf_bag_analysis tf_relative_pose_plot
   DESTINATION lib/${PROJECT_NAME}
 )
 

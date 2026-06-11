@@ -1,9 +1,26 @@
 # tf_bag_analysis
 
-A small ROS 2 (Humble+) command-line tool that inspects a `rosbag2` (`.mcap`
-or `.db3`) and produces a statistics report about its TF2 contents.
+Small ROS 2 (Humble+) command-line tools that inspect a `rosbag2` (`.mcap`
+or `.db3`) for its TF2 contents:
 
-It answers questions like:
+- `tf_bag_analysis`: produces a statistics report about all TF topics.
+- `tf_relative_pose_plot`: plots the relative pose (XYZ + roll/pitch/yaw)
+  between two frames over time.
+
+## Build
+
+As any ROS 2 package, drop it into your workspace `src/` and build:
+
+```bash
+source /opt/ros/humble/setup.bash
+colcon build --packages-select tf_bag_analysis
+source install/setup.bash
+```
+
+## tf_bag_analysis
+
+Inspects a `rosbag2` and produces a statistics report about its TF2
+contents. It answers questions like:
 
 - How many TF topics are in this bag? How many are at the root
   (`/tf`, `/tf_static`) vs. inside a robot/sub-system namespace
@@ -18,17 +35,7 @@ Output goes to the terminal as a plain-text summary, and (optionally)
 to a Markdown file that also embeds a per-namespace
 [Mermaid](https://mermaid.js.org/) TF graph.
 
-## Build
-
-As any ROS 2 package, drop it into your workspace `src/` and build:
-
-```bash
-source /opt/ros/humble/setup.bash
-colcon build --packages-select tf_bag_analysis
-source install/setup.bash
-```
-
-## Usage
+### Usage
 
 ```bash
 ros2 run tf_bag_analysis tf_bag_analysis <bag_path> [--md <report.md>]
@@ -49,7 +56,7 @@ ros2 run tf_bag_analysis tf_bag_analysis my_bag/
 ros2 run tf_bag_analysis tf_bag_analysis my_bag.mcap --md tf_report.md
 ```
 
-## What it reports
+### What it reports
 
 - **Topic summary**: total number of TF topics, split into root vs.
   namespaced, and `tf` vs. `tf_static`. Distinct namespaces are listed.
@@ -63,11 +70,50 @@ ros2 run tf_bag_analysis tf_bag_analysis my_bag.mcap --md tf_report.md
   namespace, drawn from the union of all edges seen on that namespace's
   TF topics.
 
+## tf_relative_pose_plot
+
+Replays all `/tf` and `/tf_static` topics (root and namespaced) from a
+rosbag2 into a `tf2` buffer sized to cover the whole bag, then samples the
+relative pose of `<target_frame_id>` as seen from `<reference_frame_id>` at
+a fixed rate over the bag's TF time span. The result (X, Y, Z in meters and
+roll/pitch/yaw in degrees, ZYX convention) is plotted with
+[gnuplot](http://www.gnuplot.info/) and/or written as CSV.
+
+### Usage
+
+```bash
+tf_relative_pose_plot <bag_path> <reference_frame_id> <target_frame_id> \
+    [--rate HZ] [--csv <output.csv>] [--no-plot]
+```
+
+The binary is installed under `lib/tf_bag_analysis/` (it can also be run
+with `ros2 run tf_bag_analysis tf_relative_pose_plot ...`).
+
+- `--rate HZ`: sampling rate for the output time series (default: `20`).
+- `--csv <file>`: also write the time series as CSV
+  (`time_s,x,y,z,roll_deg,pitch_deg,yaw_deg`).
+- `--no-plot`: skip opening the gnuplot window (useful with `--csv` or
+  when gnuplot/X11 isn't available).
+
+Examples:
+
+```bash
+# Open an interactive plot window
+tf_relative_pose_plot my_bag/ odom base_link
+
+# Sample at 50 Hz and also export a CSV, no plot window
+tf_relative_pose_plot my_bag.mcap map base_link --rate 50 --csv rel_pose.csv --no-plot
+```
+
+Requires the `gnuplot` binary (with `qt` terminal support) to be installed
+for plotting, e.g. `sudo apt install gnuplot-qt`.
+
 ## Dependencies
 
 - `rclcpp`
 - `rosbag2_cpp`, `rosbag2_storage` (+ default storage plugins)
-- `tf2_msgs`, `geometry_msgs`
+- `tf2_msgs`, `geometry_msgs`, `tf2`, `tf2_ros`
+- `gnuplot` (runtime, for `tf_relative_pose_plot` plotting)
 
 ## License
 
