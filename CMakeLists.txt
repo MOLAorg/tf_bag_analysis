@@ -39,7 +39,7 @@ ament_target_dependencies(tf_relative_pose_plot
 )
 
 install(TARGETS tf_bag_analysis tf_relative_pose_plot
-  DESTINATION lib/${PROJECT_NAME}
+  DESTINATION bin
 )
 
 ament_package()

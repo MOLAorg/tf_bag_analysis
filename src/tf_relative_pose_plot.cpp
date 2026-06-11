@@ -98,6 +98,7 @@ void plot_with_gnuplot(
 
   std::ostringstream script;
   script << "set term qt size 1000,1200\n";
+  script << "set termoption noenhanced\n";
   script << "set multiplot layout 6,1 title \"Relative pose: '" << target_frame << "' w.r.t. '"
          << reference_frame << "'  (" << bag_path << ")\" font \",12\"\n";
   script << "unset key\nset grid\nset lmargin 14\n";
