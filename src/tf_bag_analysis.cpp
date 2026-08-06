@@ -20,10 +20,37 @@
 #include <sstream>
 #include <string>
 #include <tf2_msgs/msg/tf_message.hpp>
+#include <type_traits>
 #include <vector>
 
 namespace
 {
+
+// The bag message receive-timestamp field was renamed from "time_stamp" to
+// "recv_timestamp" across rosbag2_storage versions. Detect which one is
+// available at compile time so the same source works for all ROS 2 distros.
+template <typename T, typename = void>
+struct HasTimeStampField : std::false_type
+{
+};
+
+template <typename T>
+struct HasTimeStampField<T, std::void_t<decltype(std::declval<T>().time_stamp)>> : std::true_type
+{
+};
+
+template <typename T>
+int64_t bagMessageRecvTimestampNs(const T& m)
+{
+  if constexpr (HasTimeStampField<T>::value)
+  {
+    return m.time_stamp;
+  }
+  else
+  {
+    return m.recv_timestamp;
+  }
+}
 
 struct TopicStats
 {
@@ -384,7 +411,7 @@ int main(int argc, char** argv)
       continue;
     }
 
-    const int64_t t = bag_msg->time_stamp;
+    const int64_t t = bagMessageRecvTimestampNs(*bag_msg);
     if (!bag_t_init)
     {
       bag_t0 = bag_t1 = t;
