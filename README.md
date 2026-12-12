@@ -86,8 +86,9 @@ tf_relative_pose_plot <bag_path> <reference_frame_id> <target_frame_id> \
     [--rate HZ] [--csv <output.csv>] [--no-plot]
 ```
 
-The binary is installed under `lib/tf_bag_analysis/` (it can also be run
-with `ros2 run tf_bag_analysis tf_relative_pose_plot ...`).
+Both tools are installed in `bin/`, so they can be run directly once the
+workspace is sourced, and also under `lib/tf_bag_analysis/`, for
+`ros2 run tf_bag_analysis tf_relative_pose_plot ...`.
 
 - `--rate HZ`: sampling rate for the output time series (default: `20`).
 - `--csv <file>`: also write the time series as CSV

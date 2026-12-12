@@ -40,8 +40,13 @@ target_link_libraries(tf_relative_pose_plot
   tf2_ros::tf2_ros
 )
 
+# In bin, to run them directly once the workspace is sourced, and in
+# lib/<package>, where `ros2 run` looks for them:
 install(TARGETS tf_bag_analysis tf_relative_pose_plot
   DESTINATION bin
+)
+install(TARGETS tf_bag_analysis tf_relative_pose_plot
+  DESTINATION lib/${PROJECT_NAME}
 )
 
 ament_package()
