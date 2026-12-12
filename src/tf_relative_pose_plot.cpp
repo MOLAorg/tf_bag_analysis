@@ -14,9 +14,6 @@
 // over the bag's TF time span. The result (pose of target_frame_id expressed
 // in reference_frame_id) is plotted with gnuplot and/or written as CSV.
 
-#include <tf2/exceptions.h>
-#include <tf2_ros/buffer.h>
-
 #include <algorithm>
 #include <cstdio>
 #include <filesystem>
@@ -31,7 +28,9 @@
 #include <string>
 #include <tf2/LinearMath/Matrix3x3.hpp>
 #include <tf2/LinearMath/Quaternion.hpp>
+#include <tf2/exceptions.hpp>
 #include <tf2_msgs/msg/tf_message.hpp>
+#include <tf2_ros/buffer.hpp>
 #include <vector>
 
 namespace
