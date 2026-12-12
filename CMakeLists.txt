@@ -18,24 +18,26 @@ find_package(geometry_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 
+# Exported CMake targets (ament_target_dependencies() was removed in ROS 2
+# lyrical):
 add_executable(tf_bag_analysis src/tf_bag_analysis.cpp)
-ament_target_dependencies(tf_bag_analysis
-  rclcpp
-  rosbag2_cpp
-  rosbag2_storage
-  tf2_msgs
-  geometry_msgs
+target_link_libraries(tf_bag_analysis
+  rclcpp::rclcpp
+  rosbag2_cpp::rosbag2_cpp
+  rosbag2_storage::rosbag2_storage
+  ${tf2_msgs_TARGETS}
+  ${geometry_msgs_TARGETS}
 )
 
 add_executable(tf_relative_pose_plot src/tf_relative_pose_plot.cpp)
-ament_target_dependencies(tf_relative_pose_plot
-  rclcpp
-  rosbag2_cpp
-  rosbag2_storage
-  tf2_msgs
-  geometry_msgs
-  tf2
-  tf2_ros
+target_link_libraries(tf_relative_pose_plot
+  rclcpp::rclcpp
+  rosbag2_cpp::rosbag2_cpp
+  rosbag2_storage::rosbag2_storage
+  ${tf2_msgs_TARGETS}
+  ${geometry_msgs_TARGETS}
+  tf2::tf2
+  tf2_ros::tf2_ros
 )
 
 install(TARGETS tf_bag_analysis tf_relative_pose_plot
